@@ -489,8 +489,14 @@ static GRSurface* drm_flip(minui_backend* backend __unused) {
     ret = drmModePageFlip(drm_fd, main_monitor_crtc->crtc_id,
                           drm_surfaces[current_buffer]->fb_id, 0, NULL);
     if (ret < 0) {
-        printf("drmModePageFlip failed ret=%d\n", ret);
-        return NULL;
+        ret = drmModeSetCrtc(drm_fd, main_monitor_crtc->crtc_id,
+                             drm_surfaces[current_buffer]->fb_id, 0, 0,
+                             &main_monitor_connector->connector_id, 1,
+                             &main_monitor_crtc->mode);
+        if (ret < 0) {
+            printf("drm flip failed ret=%d\n", ret);
+            return draw_buf;
+        }
     }
     current_buffer = 1 - current_buffer;
     return draw_buf;
